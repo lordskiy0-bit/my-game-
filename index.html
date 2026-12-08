@@ -4,38 +4,36 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LifeWorld3D Ultimate</title>
+<title>LifeWorld3D Ultimate 4.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial,sans-serif;touch-action:none}
-button{border:0;border-radius:10px;padding:11px;background:#243b55;color:white;font-weight:bold;margin:3px}
-button:active{background:#3977aa}
-#hud{position:fixed;top:8px;left:8px;z-index:5;background:#142438eF;color:white;padding:10px;border-radius:12px;font-size:13px}
-#menu{position:fixed;top:8px;right:6px;z-index:5;display:flex;flex-direction:column}
-#menu button{padding:9px 12px}
-#controls{position:fixed;bottom:12px;left:10px;z-index:5}
-#controls button{width:53px;height:48px;font-size:20px}
-#actions{position:fixed;bottom:15px;right:8px;z-index:5;display:flex;flex-direction:column}
-#panel{display:none;position:fixed;inset:6%;z-index:10;background:#142438;color:white;border-radius:16px;padding:15px;overflow:auto;text-align:center}
-.item{background:#2a4058;border-radius:10px;padding:10px;margin:8px 0}
-#message{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#142438;color:white;padding:9px 15px;border-radius:12px;z-index:8;display:none}
-.small{font-size:12px;color:#cbd5e1}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;touch-action:none}
+button{border:0;border-radius:10px;padding:10px;background:#243b55;color:white;font-weight:bold;margin:3px}
+button:active{background:#427bad}
+#hud{position:fixed;top:8px;left:8px;z-index:5;background:#142438dd;color:white;padding:10px;border-radius:12px;font-size:13px}
+#menu{position:fixed;right:5px;top:5px;z-index:5;display:flex;flex-direction:column}
+#menu button{padding:9px}
+#controls{position:fixed;bottom:12px;left:8px;z-index:5}
+#controls button{width:52px;height:48px;font-size:20px}
+#actions{position:fixed;bottom:12px;right:5px;z-index:5;display:flex;flex-direction:column}
+#panel{display:none;position:fixed;inset:6%;z-index:10;background:#142438;color:white;border-radius:15px;padding:15px;overflow:auto;text-align:center}
+.item{background:#30465f;padding:10px;border-radius:10px;margin:8px 0}
+#message{position:fixed;bottom:145px;left:50%;transform:translateX(-50%);z-index:8;background:#142438;color:white;padding:10px;border-radius:10px;display:none}
 </style>
 </head>
 <body>
 <div id="hud">
-<b>🌍 LIFEWORLD 3D</b><br>
+<b>🌍 LIFEWORLD 4.0</b><br>
 💰 $<span id="money">1000</span><br>
-⭐ Уровень: <span id="level">1</span><br>
-Опыт: <span id="xp">0</span>/<span id="nextxp">100</span><br>
-🚘 <span id="vehicleName">Пешком</span><br>
-<span class="small">Офлайн-режим</span>
+⭐ Уровень <span id="level">1</span><br>
+Опыт: <span id="xp">0</span><br>
+🚘 <span id="vehicleName">Пешком</span>
 </div>
 
 <div id="menu">
 <button onclick="openPanel('shop')">🚗 Автосалон</button>
 <button onclick="openPanel('garage')">🏠 Гараж</button>
-<button onclick="openPanel('property')">🏡 Недвижимость</button>
+<button onclick="openPanel('property')">🏡 Дома</button>
 <button onclick="openPanel('clothes')">👕 Одежда</button>
 <button onclick="openPanel('jobs')">👷 Работа</button>
 <button onclick="openPanel('profile')">👤 Профиль</button>
@@ -48,13 +46,14 @@ button:active{background:#3977aa}
 <button onclick="move(1,0)">➡️</button><br>
 <button onclick="move(0,1)">⬇️</button>
 </div>
+
 <div id="actions">
-<button onclick="enterVehicle()">🚘 Сесть / выйти</button>
+<button onclick="enterVehicle()">🚘 Машина</button>
 <button onclick="interact()">📍 Действие</button>
 </div>
 
 <div id="panel">
-<h2 id="panelTitle">LifeWorld3D</h2>
+<h2 id="panelTitle"></h2>
 <div id="panelContent"></div>
 <button onclick="closePanel()">Закрыть</button>
 </div>
@@ -63,89 +62,163 @@ button:active{background:#3977aa}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
+// СЦЕНА И ГРАФИКА
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,70,230);
+scene.background=new THREE.Color(0x9bc9ed);
+scene.fog=new THREE.Fog(0x9bc9ed,100,330);
 
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,600);
-const renderer=new THREE.WebGLRenderer({antialias:false});
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,700);
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x526b50,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(40,70,30);
+scene.add(new THREE.HemisphereLight(0xdceeff,0x526344,2));
+
+const sun=new THREE.DirectionalLight(0xfff1d6,3);
+sun.position.set(-70,100,60);
+sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-100;
+sun.shadow.camera.right=100;
+sun.shadow.camera.top=100;
+sun.shadow.camera.bottom=-100;
+sun.shadow.bias=-.0003;
 scene.add(sun);
 
-const mat=(color)=>new THREE.MeshStandardMaterial({color});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x4c9146));
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({
+color:c,roughness:r,metalness:m
+});
+
+function box(x,y,z,w,h,d,color,material=null){
+const mesh=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+material||mat(color)
+);
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
+scene.add(mesh);
+return mesh;
+}
+
+// ЗЕМЛЯ
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(700,700),
+mat(0x527c45)
+);
 ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
 scene.add(ground);
 
-function box(x,y,z,w,h,d,color){
-const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
-m.position.set(x,y,z);
-scene.add(m);
-return m;
+// ДОРОГИ
+const roadMat=mat(0x30343a,.95);
+const lineMat=mat(0xe7e2cb);
+
+box(0,.035,0,700,.08,18,0x30343a,roadMat);
+box(0,.035,0,18,.08,700,0x30343a,roadMat);
+
+for(let i=-330;i<=330;i+=12){
+box(i,.09,0,.2,.02,3,0xf1e8c9,lineMat);
+box(0,.09,i,3,.02,.2,0xf1e8c9,lineMat);
 }
 
-// Большой город
-box(0,.04,0,600,.1,16,0x333333);
-box(0,.05,0,16,.1,600,0x333333);
-for(let i=-250;i<=250;i+=25){
-box(i,.08,0,.35,.02,5,0xffffff);
-box(0,.08,i,5,.02,.35,0xffffff);
+// ТРОТУАРЫ
+for(let s of [-1,1]){
+box(0,.09,s*11,700,.15,4,0xaaa9a1);
+box(s*11,.09,0,4,.15,700,0xaaa9a1);
 }
 
-// Здания и дома
-const buildings=[];
-for(let x=-250;x<=250;x+=25){
-for(let z=-250;z<=250;z+=25){
-if(Math.abs(x)<20||Math.abs(z)<20)continue;
-const w=9+Math.random()*5;
-const h=8+Math.random()*28;
-const d=9+Math.random()*5;
-const colors=[0x999999,0xb7a58d,0x71899d,0xc4c4c4,0x8d9c9e];
-const b=box(x,h/2,z,w,h,d,colors[Math.floor(Math.random()*colors.length)]);
-buildings.push(b);
+// ОКНА
+const windowMat=mat(0x78b5d3,.25,.25);
+const buildingMaterials=[
+0xaaa99e,0xc0b5a1,0x8799a5,0xb5b8ba,0x8b918e,0xd1c5ad
+];
+
+// ГОРОД
+for(let x=-300;x<=300;x+=35){
+for(let z=-300;z<=300;z+=35){
+if(Math.abs(x)<28||Math.abs(z)<28)continue;
+
+let w=15+Math.random()*9;
+let d=15+Math.random()*9;
+let h=12+Math.random()*40;
+let color=buildingMaterials[Math.floor(Math.random()*buildingMaterials.length)];
+
+box(x,h/2,z,w,h,d,color);
+
+// Окна на фасадах
+for(let yy=3;yy<h-2;yy+=4){
+for(let xx=-w/2+2;xx<w/2-1;xx+=3.5){
+box(x+xx,yy,z+d/2+.04,1.2,1.6,.08,0x77a8c2,windowMat);
+}
+}
 }
 }
 
-// Деревья
-for(let i=0;i<100;i++){
-let x=(Math.random()-.5)*500,z=(Math.random()-.5)*500;
-if(Math.abs(x)<20||Math.abs(z)<20)continue;
-box(x,1.5,z,.5,3,.5,0x654321);
-const tree=new THREE.Mesh(new THREE.ConeGeometry(2.2,5,7),mat(0x187b36));
-tree.position.set(x,5,z);
-scene.add(tree);
+// ДЕРЕВЬЯ
+for(let i=0;i<140;i++){
+let x=(Math.random()-.5)*600;
+let z=(Math.random()-.5)*600;
+if(Math.abs(x)<18||Math.abs(z)<18)continue;
+
+box(x,1.4,z,.5,2.8,.5,0x64452d);
+const crown=new THREE.Mesh(
+new THREE.SphereGeometry(2.1,9,8),
+mat(0x286b38)
+);
+crown.position.set(x,4,z);
+crown.castShadow=true;
+scene.add(crown);
 }
 
-// Персонаж
+// ФОНАРИ
+for(let i=-250;i<=250;i+=35){
+if(Math.abs(i)<25)continue;
+for(let s of [-1,1]){
+box(i,3,s*14,.15,6,.15,0x34383d);
+box(i,6.1,s*14,.8,.15,.8,0xffe5a1);
+}
+}
+
+// ПЕРСОНАЖ
 const player=new THREE.Group();
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.5,.9,4,8),mat(0x245bd8));
+const torso=new THREE.Mesh(
+new THREE.CapsuleGeometry(.48,.85,4,8),
+mat(0x245bd8)
+);
 torso.position.y=1;
+torso.castShadow=true;
 player.add(torso);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.35,12,12),mat(0xf0c29a));
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(.34,16,12),
+mat(0xe6b58f)
+);
 head.position.y=2;
+head.castShadow=true;
 player.add(head);
 scene.add(player);
 
-// Каталог машин
+// КАТАЛОГ АВТОМОБИЛЕЙ
 const cars=[
 {name:"Городской седан",price:500,color:0x2288ff},
-{name:"Спорткар",price:1800,color:0xff2222},
-{name:"Внедорожник",price:2500,color:0x22aa55},
-{name:"Премиум седан",price:4000,color:0x222222},
-{name:"Гоночная машина",price:5500,color:0xffaa00},
-{name:"Пикап",price:3000,color:0x996633},
-{name:"Такси",price:2200,color:0xffff00},
-{name:"Полиция",price:6000,color:0x223366},
-{name:"Кабриолет",price:7000,color:0xcc44aa},
-{name:"Суперкар",price:12000,color:0x00cccc},
+{name:"Спорткар",price:1800,color:0xe52b2b},
+{name:"Внедорожник",price:2500,color:0x259b53},
+{name:"Премиум седан",price:4000,color:0x252525},
+{name:"Гоночная машина",price:5500,color:0xffa500},
+{name:"Пикап",price:3000,color:0x98703d},
+{name:"Такси",price:2200,color:0xf3df18},
+{name:"Полиция",price:6000,color:0x243d7d},
+{name:"Кабриолет",price:7000,color:0xb5449c},
+{name:"Суперкар",price:12000,color:0x11aabb},
 {name:"Грузовик",price:9000,color:0x777777},
-{name:"Внедорожник X",price:15000,color:0x444444},
+{name:"Внедорожник X",price:15000,color:0x555544},
 {name:"Лимузин",price:18000,color:0x111111},
 {name:"Гиперкар",price:30000,color:0xff5500},
 {name:"Электрокар",price:10000,color:0x55bbcc}
@@ -168,63 +241,101 @@ const skins=[
 ];
 
 let data={
-money:1000,level:1,xp:0,
-ownedCars:[],selectedCar:-1,
-ownedHomes:[],ownedSkins:[0],skin:0,
-job:"Безработный"
+money:1000,level:1,xp:0,ownedCars:[],
+selectedCar:-1,ownedHomes:[],ownedSkins:[0],
+skin:0,job:"Безработный"
 };
 
 try{
-const saved=localStorage.getItem("lifeworld3_save");
-if(saved)data={...data,...JSON.parse(saved)};
+const saved=JSON.parse(localStorage.getItem("lifeworld4_save"));
+if(saved)data={...data,...saved};
 }catch(e){}
 
 let currentCar=null;
 let driving=false;
 
 function save(){
-try{localStorage.setItem("lifeworld3_save",JSON.stringify(data));}
-catch(e){notify("Не удалось сохранить прогресс");}
+try{
+localStorage.setItem("lifeworld4_save",JSON.stringify(data));
+}catch(e){}
 }
 
-function notify(text){
+function notify(t){
 const el=document.getElementById("message");
-el.textContent=text;
+el.textContent=t;
 el.style.display="block";
-clearTimeout(window.msgTimer);
-window.msgTimer=setTimeout(()=>el.style.display="none",2500);
+clearTimeout(window.messageTimer);
+window.messageTimer=setTimeout(()=>el.style.display="none",2300);
 }
 
 function updateHUD(){
 document.getElementById("money").textContent=data.money;
 document.getElementById("level").textContent=data.level;
-document.getElementById("xp").textContent=data.xp;
-document.getElementById("nextxp").textContent=data.level*100;
+document.getElementById("xp").textContent=data.xp+"/"+(data.level*100);
 document.getElementById("vehicleName").textContent=
 driving&&data.selectedCar>=0?cars[data.selectedCar].name:"Пешком";
 }
 
-function addXP(amount){
-data.xp+=amount;
+function addXP(n){
+data.xp+=n;
 while(data.xp>=data.level*100){
 data.xp-=data.level*100;
 data.level++;
 data.money+=500;
-notify("Новый уровень! Бонус $500");
+notify("Новый уровень! +$500");
 }
 save();updateHUD();
 }
 
+// ДЕТАЛЬНАЯ МАШИНА
 function makeCar(color){
 const car=new THREE.Group();
-const base=new THREE.Mesh(new THREE.BoxGeometry(2,0.7,4),mat(color));
-base.position.y=.7;car.add(base);
-const roof=new THREE.Mesh(new THREE.BoxGeometry(1.5,.7,2),mat(0x263747));
-roof.position.set(0,1.3,-.2);car.add(roof);
-for(const x of [-1,1])for(const z of [-1.3,1.3]){
-const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.25,12),mat(0x111111));
+
+const body=new THREE.Mesh(
+new THREE.BoxGeometry(2.1,.7,4.3),
+mat(color,.38,.25)
+);
+body.position.y=.85;
+body.castShadow=true;
+car.add(body);
+
+const roof=new THREE.Mesh(
+new THREE.BoxGeometry(1.65,.85,2.15),
+mat(0x263b4b,.25,.3)
+);
+roof.position.set(0,1.55,-.25);
+roof.castShadow=true;
+car.add(roof);
+
+const glass=mat(0x8cb9cc,.18,.35);
+const front=new THREE.Mesh(new THREE.BoxGeometry(1.5,.55,.05),glass);
+front.position.set(0,1.55,.84);
+car.add(front);
+
+const rear=new THREE.Mesh(new THREE.BoxGeometry(1.5,.55,.05),glass);
+rear.position.set(0,1.55,-1.34);
+car.add(rear);
+
+for(const x of [-1,1]){
+for(const z of [-1.45,1.45]){
+const wheel=new THREE.Mesh(
+new THREE.CylinderGeometry(.43,.43,.3,16),
+mat(0x16191d,.95)
+);
 wheel.rotation.z=Math.PI/2;
-wheel.position.set(x,.4,z);car.add(wheel);
+wheel.position.set(x,.45,z);
+wheel.castShadow=true;
+car.add(wheel);
+}
+}
+
+const lights=mat(0xfff2b4,.2);
+const rearLights=mat(0xff2222,.2);
+for(const x of [-.7,.7]){
+const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.2,.08),lights);
+lamp.position.set(x,.85,2.18);car.add(lamp);
+const tail=new THREE.Mesh(new THREE.BoxGeometry(.35,.2,.08),rearLights);
+tail.position.set(x,.85,-2.18);car.add(tail);
 }
 return car;
 }
@@ -233,11 +344,11 @@ function selectCar(i){
 if(currentCar)scene.remove(currentCar);
 data.selectedCar=i;
 currentCar=makeCar(cars[i].color);
-currentCar.position.set(player.position.x,0,player.position.z);
+currentCar.position.copy(player.position);
 scene.add(currentCar);
 driving=true;
 save();updateHUD();
-notify("Вы выбрали: "+cars[i].name);
+notify("Вы выбрали "+cars[i].name);
 }
 
 window.enterVehicle=()=>{
@@ -250,7 +361,7 @@ updateHUD();
 notify("Вы вышли из машины");
 }else if(data.selectedCar>=0&&data.ownedCars.includes(data.selectedCar)){
 selectCar(data.selectedCar);
-}else notify("Сначала купите машину в автосалоне");
+}else notify("Сначала купите машину");
 };
 
 window.move=(x,z)=>{
@@ -269,58 +380,47 @@ let html="";
 if(type==="shop"){
 title.textContent="🚗 АВТОСАЛОН";
 cars.forEach((c,i)=>{
-const bought=data.ownedCars.includes(i);
+let bought=data.ownedCars.includes(i);
 html+=`<div class="item"><b>${c.name}</b><br>Цена: $${c.price}<br><button onclick="buyCar(${i})">${bought?"Выбрать":"Купить"}</button></div>`;
 });
 }
-
 if(type==="garage"){
-title.textContent="🏠 МОЙ ГАРАЖ";
-if(!data.ownedCars.length)html="<p>Гараж пуст. Купите автомобиль!</p>";
+title.textContent="🏠 ГАРАЖ";
+if(!data.ownedCars.length)html="Гараж пуст";
 data.ownedCars.forEach(i=>{
-html+=`<div class="item">${cars[i].name}<br><button onclick="chooseCar(${i})">Выбрать</button></div>`;
+html+=`<div class="item">${cars[i].name}<br><button onclick="chooseCar(${i})">Выбрать машину</button></div>`;
 });
 }
-
 if(type==="property"){
 title.textContent="🏡 НЕДВИЖИМОСТЬ";
 properties.forEach((p,i)=>{
-const bought=data.ownedHomes.includes(i);
-html+=`<div class="item"><b>${p.name}</b><br>Цена: $${p.price}<br><button onclick="buyHome(${i})">${bought?"Куплено":"Купить"}</button></div>`;
+html+=`<div class="item">${p.name}<br>Цена: $${p.price}<br><button onclick="buyHome(${i})">${data.ownedHomes.includes(i)?"Куплено":"Купить"}</button></div>`;
 });
 }
-
 if(type==="clothes"){
-title.textContent="👕 МАГАЗИН ОДЕЖДЫ";
+title.textContent="👕 ОДЕЖДА";
 skins.forEach((s,i)=>{
-const bought=data.ownedSkins.includes(i);
-html+=`<div class="item">${s.name}<br>Цена: $${s.price}<br><button onclick="buySkin(${i})">${bought?"Надеть":"Купить"}</button></div>`;
+html+=`<div class="item">${s.name}<br>Цена: $${s.price}<br><button onclick="buySkin(${i})">${data.ownedSkins.includes(i)?"Надеть":"Купить"}</button></div>`;
 });
 }
-
 if(type==="jobs"){
-title.textContent="👷 РАБОТА И ПРОФЕССИИ";
-const jobs=["Курьер","Таксист","Строитель","Механик","Водитель грузовика"];
-html+="<p>Выберите профессию и выполняйте задания.</p>";
-jobs.forEach(j=>{
+title.textContent="👷 РАБОТА";
+["Курьер","Таксист","Строитель","Механик","Водитель грузовика"].forEach(j=>{
 html+=`<div class="item">${j}<br><button onclick="takeJob('${j}')">Устроиться</button></div>`;
 });
-html+=`<p>Текущая работа: ${data.job}</p><button onclick="work()">Выполнить задание</button>`;
+html+=`<p>Ваша работа: ${data.job}</p><button onclick="work()">Выполнить задание</button>`;
 }
-
 if(type==="profile"){
-title.textContent="👤 ПРОФИЛЬ ИГРОКА";
-html=`<div class="item">Уровень: ${data.level}<br>Опыт: ${data.xp}/${data.level*100}<br>Деньги: $${data.money}<br>Машин: ${data.ownedCars.length}<br>Домов: ${data.ownedHomes.length}<br>Работа: ${data.job}</div>`;
-html+='<button onclick="resetGame()">Начать заново</button>';
+title.textContent="👤 ПРОФИЛЬ";
+html=`<div class="item">Уровень: ${data.level}<br>Опыт: ${data.xp}<br>Деньги: $${data.money}<br>Автомобили: ${data.ownedCars.length}<br>Недвижимость: ${data.ownedHomes.length}<br>Работа: ${data.job}</div>`;
 }
-
 if(type==="online"){
-title.textContent="🌐 ОНЛАЙН-МУЛЬТИПЛЕЕР";
-html="<p>Сейчас доступен офлайн-режим.</p><p>Для настоящей игры с другими людьми потребуется подключить сервер, регистрацию игроков и сетевую синхронизацию.</p><p>Онлайн пока не подключён.</p>";
+title.textContent="🌐 ОНЛАЙН";
+html="<p>Сейчас доступен офлайн-режим.</p><p>Для настоящего мультиплеера необходимо подключить сервер и синхронизацию игроков.</p>";
 }
-
-content.innerHTML=html;
 panel.style.display="block";
+title.textContent=title.textContent;
+content.innerHTML=html;
 };
 
 window.closePanel=()=>document.getElementById("panel").style.display="none";
@@ -331,7 +431,7 @@ if(data.money<cars[i].price){notify("Недостаточно денег");retur
 data.money-=cars[i].price;
 data.ownedCars.push(i);
 save();updateHUD();
-notify("Машина куплена!");
+selectCar(i);
 openPanel("garage");
 };
 
@@ -341,19 +441,17 @@ closePanel();
 };
 
 window.buyHome=(i)=>{
-if(data.ownedHomes.includes(i)){notify("У вас уже есть эта недвижимость");return;}
+if(data.ownedHomes.includes(i)){notify("Уже куплено");return;}
 if(data.money<properties[i].price){notify("Недостаточно денег");return;}
 data.money-=properties[i].price;
 data.ownedHomes.push(i);
 save();updateHUD();
-notify("Поздравляем! Вы купили недвижимость");
+notify("Недвижимость куплена!");
 openPanel("property");
 };
 
 window.buySkin=(i)=>{
-if(data.ownedSkins.includes(i)){
-wearSkin(i);return;
-}
+if(data.ownedSkins.includes(i)){wearSkin(i);return;}
 if(data.money<skins[i].price){notify("Недостаточно денег");return;}
 data.money-=skins[i].price;
 data.ownedSkins.push(i);
@@ -365,7 +463,7 @@ function wearSkin(i){
 data.skin=i;
 torso.material=mat(skins[i].color);
 save();updateHUD();
-notify("Новый образ выбран");
+notify("Одежда изменена");
 }
 window.wearSkin=wearSkin;
 
@@ -377,32 +475,20 @@ openPanel("jobs");
 };
 
 window.work=()=>{
-if(data.job==="Безработный"){
-notify("Сначала устройтесь на работу");return;
-}
+if(data.job==="Безработный"){notify("Сначала устройтесь на работу");return;}
 const salary=250+data.level*30;
 data.money+=salary;
 addXP(35);
 save();updateHUD();
-notify("Вы заработали $"+salary+" и получили опыт");
+notify("Зарплата: $"+salary);
 openPanel("jobs");
 };
 
 window.interact=()=>{
-if(driving){
-notify("Вы находитесь в автомобиле");
-}else{
-notify("Исследуйте город и выбирайте действия в меню");
-}
+notify(driving?"Вы за рулём автомобиля":"Исследуйте город!");
 };
 
-window.resetGame=()=>{
-if(!confirm("Удалить весь прогресс?"))return;
-localStorage.removeItem("lifeworld3_save");
-location.reload();
-};
-
-// Восстановление выбранного автомобиля
+// ВОССТАНОВЛЕНИЕ
 if(data.selectedCar>=0&&data.ownedCars.includes(data.selectedCar)){
 currentCar=makeCar(cars[data.selectedCar].color);
 currentCar.position.set(0,0,0);
@@ -412,6 +498,7 @@ driving=true;
 wearSkin(data.skin||0);
 updateHUD();
 
+// КАМЕРА
 camera.position.set(0,8,14);
 function animate(){
 requestAnimationFrame(animate);
@@ -419,10 +506,10 @@ const target=driving&&currentCar?currentCar:player;
 const desired=new THREE.Vector3(
 target.position.x,
 target.position.y+8,
-target.position.z+13
+target.position.z+14
 );
-camera.position.lerp(desired,.07);
-camera.lookAt(target.position.x,target.position.y,target.position.z);
+camera.position.lerp(desired,.055);
+camera.lookAt(target.position.x,target.position.y+1,target.position.z);
 renderer.render(scene,camera);
 }
 animate();

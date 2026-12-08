@@ -6,144 +6,432 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>LifeWorld3D Ultimate</title>
 <style>
-body{margin:0;overflow:hidden;font-family:Arial;background:#87ceeb}
-#ui{position:fixed;top:10px;left:10px;color:white;z-index:5}
-button{border:0;border-radius:10px;padding:12px;margin:3px;background:#202c3b;color:white;font-weight:bold}
-#shop{display:none;position:fixed;inset:10%;background:#172333;color:white;z-index:10;padding:15px;border-radius:15px;overflow:auto;text-align:center}
-.car{background:#30445c;padding:10px;margin:10px;border-radius:10px}
-#controls{position:fixed;bottom:15px;left:10px;z-index:5}
-#controls button{font-size:20px;min-width:48px}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial,sans-serif;touch-action:none}
+button{border:0;border-radius:10px;padding:11px;background:#243b55;color:white;font-weight:bold;margin:3px}
+button:active{background:#3977aa}
+#hud{position:fixed;top:8px;left:8px;z-index:5;background:#142438eF;color:white;padding:10px;border-radius:12px;font-size:13px}
+#menu{position:fixed;top:8px;right:6px;z-index:5;display:flex;flex-direction:column}
+#menu button{padding:9px 12px}
+#controls{position:fixed;bottom:12px;left:10px;z-index:5}
+#controls button{width:53px;height:48px;font-size:20px}
+#actions{position:fixed;bottom:15px;right:8px;z-index:5;display:flex;flex-direction:column}
+#panel{display:none;position:fixed;inset:6%;z-index:10;background:#142438;color:white;border-radius:16px;padding:15px;overflow:auto;text-align:center}
+.item{background:#2a4058;border-radius:10px;padding:10px;margin:8px 0}
+#message{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#142438;color:white;padding:9px 15px;border-radius:12px;z-index:8;display:none}
+.small{font-size:12px;color:#cbd5e1}
 </style>
 </head>
 <body>
-<div id="ui">
-<b>LifeWorld3D Ultimate</b><br>
-💰 Деньги: $<span id="money">1000</span><br>
-🚗 Машина: <span id="owned">Нет</span><br>
-<button onclick="openShop()">🚘 Магазин</button>
+<div id="hud">
+<b>🌍 LIFEWORLD 3D</b><br>
+💰 $<span id="money">1000</span><br>
+⭐ Уровень: <span id="level">1</span><br>
+Опыт: <span id="xp">0</span>/<span id="nextxp">100</span><br>
+🚘 <span id="vehicleName">Пешком</span><br>
+<span class="small">Офлайн-режим</span>
 </div>
 
-<div id="shop">
-<h2>🚘 АВТОСАЛОН</h2>
-<div id="cars"></div>
-<button onclick="closeShop()">Закрыть</button>
+<div id="menu">
+<button onclick="openPanel('shop')">🚗 Автосалон</button>
+<button onclick="openPanel('garage')">🏠 Гараж</button>
+<button onclick="openPanel('property')">🏡 Недвижимость</button>
+<button onclick="openPanel('clothes')">👕 Одежда</button>
+<button onclick="openPanel('jobs')">👷 Работа</button>
+<button onclick="openPanel('profile')">👤 Профиль</button>
+<button onclick="openPanel('online')">🌐 Онлайн</button>
 </div>
 
 <div id="controls">
-<button onclick="move(1,0)">⬆️</button><br>
-<button onclick="move(0,1)">⬅️</button>
-<button onclick="move(0,-1)">➡️</button><br>
-<button onclick="move(-1,0)">⬇️</button>
+<button onclick="move(0,-1)">⬆️</button><br>
+<button onclick="move(-1,0)">⬅️</button>
+<button onclick="move(1,0)">➡️</button><br>
+<button onclick="move(0,1)">⬇️</button>
 </div>
+<div id="actions">
+<button onclick="enterVehicle()">🚘 Сесть / выйти</button>
+<button onclick="interact()">📍 Действие</button>
+</div>
+
+<div id="panel">
+<h2 id="panelTitle">LifeWorld3D</h2>
+<div id="panelContent"></div>
+<button onclick="closePanel()">Закрыть</button>
+</div>
+<div id="message"></div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,50,180);
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
+scene.fog=new THREE.Fog(0x87ceeb,70,230);
+
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,600);
 const renderer=new THREE.WebGLRenderer({antialias:false});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x557755,2));
+scene.add(new THREE.HemisphereLight(0xffffff,0x526b50,2));
 const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(30,50,20);scene.add(sun);
+sun.position.set(40,70,30);
+scene.add(sun);
 
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:0x438b42}));
-ground.rotation.x=-Math.PI/2;scene.add(ground);
+const mat=(color)=>new THREE.MeshStandardMaterial({color});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x4c9146));
+ground.rotation.x=-Math.PI/2;
+scene.add(ground);
 
-function building(x,z,w,h,d,color){
-const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color}));
-b.position.set(x,h/2,z);scene.add(b);
+function box(x,y,z,w,h,d,color){
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
+m.position.set(x,y,z);
+scene.add(m);
+return m;
 }
-for(let i=0;i<35;i++){
-let x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;
-if(Math.abs(x)<15&&Math.abs(z)<15)continue;
-building(x,z,7+Math.random()*5,8+Math.random()*18,7+Math.random()*5,0x999999+Math.floor(Math.random()*0x444444));
+
+// Большой город
+box(0,.04,0,600,.1,16,0x333333);
+box(0,.05,0,16,.1,600,0x333333);
+for(let i=-250;i<=250;i+=25){
+box(i,.08,0,.35,.02,5,0xffffff);
+box(0,.08,i,5,.02,.35,0xffffff);
 }
 
-const road=new THREE.Mesh(new THREE.PlaneGeometry(300,12),new THREE.MeshStandardMaterial({color:0x333333}));
-road.rotation.x=-Math.PI/2;road.position.y=.03;scene.add(road);
+// Здания и дома
+const buildings=[];
+for(let x=-250;x<=250;x+=25){
+for(let z=-250;z<=250;z+=25){
+if(Math.abs(x)<20||Math.abs(z)<20)continue;
+const w=9+Math.random()*5;
+const h=8+Math.random()*28;
+const d=9+Math.random()*5;
+const colors=[0x999999,0xb7a58d,0x71899d,0xc4c4c4,0x8d9c9e];
+const b=box(x,h/2,z,w,h,d,colors[Math.floor(Math.random()*colors.length)]);
+buildings.push(b);
+}
+}
 
+// Деревья
+for(let i=0;i<100;i++){
+let x=(Math.random()-.5)*500,z=(Math.random()-.5)*500;
+if(Math.abs(x)<20||Math.abs(z)<20)continue;
+box(x,1.5,z,.5,3,.5,0x654321);
+const tree=new THREE.Mesh(new THREE.ConeGeometry(2.2,5,7),mat(0x187b36));
+tree.position.set(x,5,z);
+scene.add(tree);
+}
+
+// Персонаж
 const player=new THREE.Group();
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.5,.8,4,8),new THREE.MeshStandardMaterial({color:0x2255dd}));
-body.position.y=.9;player.add(body);scene.add(player);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.5,.9,4,8),mat(0x245bd8));
+torso.position.y=1;
+player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.35,12,12),mat(0xf0c29a));
+head.position.y=2;
+player.add(head);
+scene.add(player);
 
-let money=1000,owned=[],selected=null;
-const catalog=[
+// Каталог машин
+const cars=[
 {name:"Городской седан",price:500,color:0x2288ff},
-{name:"Спортивная машина",price:1500,color:0xff2222},
-{name:"Внедорожник",price:2500,color:0x22aa55}
+{name:"Спорткар",price:1800,color:0xff2222},
+{name:"Внедорожник",price:2500,color:0x22aa55},
+{name:"Премиум седан",price:4000,color:0x222222},
+{name:"Гоночная машина",price:5500,color:0xffaa00},
+{name:"Пикап",price:3000,color:0x996633},
+{name:"Такси",price:2200,color:0xffff00},
+{name:"Полиция",price:6000,color:0x223366},
+{name:"Кабриолет",price:7000,color:0xcc44aa},
+{name:"Суперкар",price:12000,color:0x00cccc},
+{name:"Грузовик",price:9000,color:0x777777},
+{name:"Внедорожник X",price:15000,color:0x444444},
+{name:"Лимузин",price:18000,color:0x111111},
+{name:"Гиперкар",price:30000,color:0xff5500},
+{name:"Электрокар",price:10000,color:0x55bbcc}
 ];
+
+const properties=[
+{name:"Маленькая квартира",price:3000},
+{name:"Большая квартира",price:8000},
+{name:"Современный дом",price:15000},
+{name:"Вилла",price:35000},
+{name:"Особняк",price:60000}
+];
+
+const skins=[
+{name:"Обычная одежда",price:0,color:0x245bd8},
+{name:"Красная куртка",price:300,color:0xcc2222},
+{name:"Спортивный костюм",price:600,color:0x22aa55},
+{name:"Чёрный костюм",price:1000,color:0x222222},
+{name:"Золотой стиль",price:2500,color:0xddaa00}
+];
+
+let data={
+money:1000,level:1,xp:0,
+ownedCars:[],selectedCar:-1,
+ownedHomes:[],ownedSkins:[0],skin:0,
+job:"Безработный"
+};
+
+try{
+const saved=localStorage.getItem("lifeworld3_save");
+if(saved)data={...data,...JSON.parse(saved)};
+}catch(e){}
+
+let currentCar=null;
+let driving=false;
+
+function save(){
+try{localStorage.setItem("lifeworld3_save",JSON.stringify(data));}
+catch(e){notify("Не удалось сохранить прогресс");}
+}
+
+function notify(text){
+const el=document.getElementById("message");
+el.textContent=text;
+el.style.display="block";
+clearTimeout(window.msgTimer);
+window.msgTimer=setTimeout(()=>el.style.display="none",2500);
+}
+
+function updateHUD(){
+document.getElementById("money").textContent=data.money;
+document.getElementById("level").textContent=data.level;
+document.getElementById("xp").textContent=data.xp;
+document.getElementById("nextxp").textContent=data.level*100;
+document.getElementById("vehicleName").textContent=
+driving&&data.selectedCar>=0?cars[data.selectedCar].name:"Пешком";
+}
+
+function addXP(amount){
+data.xp+=amount;
+while(data.xp>=data.level*100){
+data.xp-=data.level*100;
+data.level++;
+data.money+=500;
+notify("Новый уровень! Бонус $500");
+}
+save();updateHUD();
+}
 
 function makeCar(color){
 const car=new THREE.Group();
-const base=new THREE.Mesh(new THREE.BoxGeometry(2,0.7,4),new THREE.MeshStandardMaterial({color}));
+const base=new THREE.Mesh(new THREE.BoxGeometry(2,0.7,4),mat(color));
 base.position.y=.7;car.add(base);
-const top=new THREE.Mesh(new THREE.BoxGeometry(1.6,.7,2),new THREE.MeshStandardMaterial({color:0x222222}));
-top.position.set(0,1.3,-.2);car.add(top);
-for(let x of [-1,1])for(let z of [-1.3,1.3]){
-const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.25,12),new THREE.MeshStandardMaterial({color:0x111111}));
-wheel.rotation.z=Math.PI/2;wheel.position.set(x,.4,z);car.add(wheel);
+const roof=new THREE.Mesh(new THREE.BoxGeometry(1.5,.7,2),mat(0x263747));
+roof.position.set(0,1.3,-.2);car.add(roof);
+for(const x of [-1,1])for(const z of [-1.3,1.3]){
+const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.25,12),mat(0x111111));
+wheel.rotation.z=Math.PI/2;
+wheel.position.set(x,.4,z);car.add(wheel);
 }
 return car;
 }
 
-function updateUI(){
-document.getElementById("money").textContent=money;
-document.getElementById("owned").textContent=selected===null?"Нет":catalog[selected].name;
+function selectCar(i){
+if(currentCar)scene.remove(currentCar);
+data.selectedCar=i;
+currentCar=makeCar(cars[i].color);
+currentCar.position.set(player.position.x,0,player.position.z);
+scene.add(currentCar);
+driving=true;
+save();updateHUD();
+notify("Вы выбрали: "+cars[i].name);
 }
 
-window.openShop=()=>{
-document.getElementById("shop").style.display="block";
-let html="";
-catalog.forEach((c,i)=>{
-let bought=owned.includes(i);
-html+=`<div class="car"><h3>${c.name}</h3><p>Цена: $${c.price}</p><button onclick="buyCar(${i})">${bought?"Выбрать":"Купить"}</button></div>`;
-});
-document.getElementById("cars").innerHTML=html;
+window.enterVehicle=()=>{
+if(driving){
+player.position.copy(currentCar.position);
+scene.remove(currentCar);
+currentCar=null;
+driving=false;
+updateHUD();
+notify("Вы вышли из машины");
+}else if(data.selectedCar>=0&&data.ownedCars.includes(data.selectedCar)){
+selectCar(data.selectedCar);
+}else notify("Сначала купите машину в автосалоне");
 };
-window.closeShop=()=>document.getElementById("shop").style.display="none";
+
+window.move=(x,z)=>{
+const target=driving?currentCar:player;
+target.position.x+=x*2;
+target.position.z+=z*2;
+if(driving)player.position.copy(target.position);
+};
+
+window.openPanel=(type)=>{
+const panel=document.getElementById("panel");
+const title=document.getElementById("panelTitle");
+const content=document.getElementById("panelContent");
+let html="";
+
+if(type==="shop"){
+title.textContent="🚗 АВТОСАЛОН";
+cars.forEach((c,i)=>{
+const bought=data.ownedCars.includes(i);
+html+=`<div class="item"><b>${c.name}</b><br>Цена: $${c.price}<br><button onclick="buyCar(${i})">${bought?"Выбрать":"Купить"}</button></div>`;
+});
+}
+
+if(type==="garage"){
+title.textContent="🏠 МОЙ ГАРАЖ";
+if(!data.ownedCars.length)html="<p>Гараж пуст. Купите автомобиль!</p>";
+data.ownedCars.forEach(i=>{
+html+=`<div class="item">${cars[i].name}<br><button onclick="chooseCar(${i})">Выбрать</button></div>`;
+});
+}
+
+if(type==="property"){
+title.textContent="🏡 НЕДВИЖИМОСТЬ";
+properties.forEach((p,i)=>{
+const bought=data.ownedHomes.includes(i);
+html+=`<div class="item"><b>${p.name}</b><br>Цена: $${p.price}<br><button onclick="buyHome(${i})">${bought?"Куплено":"Купить"}</button></div>`;
+});
+}
+
+if(type==="clothes"){
+title.textContent="👕 МАГАЗИН ОДЕЖДЫ";
+skins.forEach((s,i)=>{
+const bought=data.ownedSkins.includes(i);
+html+=`<div class="item">${s.name}<br>Цена: $${s.price}<br><button onclick="buySkin(${i})">${bought?"Надеть":"Купить"}</button></div>`;
+});
+}
+
+if(type==="jobs"){
+title.textContent="👷 РАБОТА И ПРОФЕССИИ";
+const jobs=["Курьер","Таксист","Строитель","Механик","Водитель грузовика"];
+html+="<p>Выберите профессию и выполняйте задания.</p>";
+jobs.forEach(j=>{
+html+=`<div class="item">${j}<br><button onclick="takeJob('${j}')">Устроиться</button></div>`;
+});
+html+=`<p>Текущая работа: ${data.job}</p><button onclick="work()">Выполнить задание</button>`;
+}
+
+if(type==="profile"){
+title.textContent="👤 ПРОФИЛЬ ИГРОКА";
+html=`<div class="item">Уровень: ${data.level}<br>Опыт: ${data.xp}/${data.level*100}<br>Деньги: $${data.money}<br>Машин: ${data.ownedCars.length}<br>Домов: ${data.ownedHomes.length}<br>Работа: ${data.job}</div>`;
+html+='<button onclick="resetGame()">Начать заново</button>';
+}
+
+if(type==="online"){
+title.textContent="🌐 ОНЛАЙН-МУЛЬТИПЛЕЕР";
+html="<p>Сейчас доступен офлайн-режим.</p><p>Для настоящей игры с другими людьми потребуется подключить сервер, регистрацию игроков и сетевую синхронизацию.</p><p>Онлайн пока не подключён.</p>";
+}
+
+content.innerHTML=html;
+panel.style.display="block";
+};
+
+window.closePanel=()=>document.getElementById("panel").style.display="none";
 
 window.buyCar=(i)=>{
-if(owned.includes(i)){selectCar(i);return;}
-if(money<catalog[i].price){alert("Недостаточно денег!");return;}
-money-=catalog[i].price;owned.push(i);selectCar(i);openShop();updateUI();
+if(data.ownedCars.includes(i)){chooseCar(i);return;}
+if(data.money<cars[i].price){notify("Недостаточно денег");return;}
+data.money-=cars[i].price;
+data.ownedCars.push(i);
+save();updateHUD();
+notify("Машина куплена!");
+openPanel("garage");
 };
 
-function selectCar(i){
-selected=i;
-if(window.currentCar)scene.remove(window.currentCar);
-window.currentCar=makeCar(catalog[i].color);
-window.currentCar.position.set(4,0,0);
-scene.add(window.currentCar);
-updateUI();
+window.chooseCar=(i)=>{
+selectCar(i);
+closePanel();
+};
+
+window.buyHome=(i)=>{
+if(data.ownedHomes.includes(i)){notify("У вас уже есть эта недвижимость");return;}
+if(data.money<properties[i].price){notify("Недостаточно денег");return;}
+data.money-=properties[i].price;
+data.ownedHomes.push(i);
+save();updateHUD();
+notify("Поздравляем! Вы купили недвижимость");
+openPanel("property");
+};
+
+window.buySkin=(i)=>{
+if(data.ownedSkins.includes(i)){
+wearSkin(i);return;
 }
-
-let direction=0;
-window.move=(z,x)=>{
-player.position.z+=z*2;
-player.position.x+=x*2;
+if(data.money<skins[i].price){notify("Недостаточно денег");return;}
+data.money-=skins[i].price;
+data.ownedSkins.push(i);
+wearSkin(i);
+openPanel("clothes");
 };
 
-camera.position.set(0,7,12);
+function wearSkin(i){
+data.skin=i;
+torso.material=mat(skins[i].color);
+save();updateHUD();
+notify("Новый образ выбран");
+}
+window.wearSkin=wearSkin;
+
+window.takeJob=(job)=>{
+data.job=job;
+save();
+notify("Вы устроились: "+job);
+openPanel("jobs");
+};
+
+window.work=()=>{
+if(data.job==="Безработный"){
+notify("Сначала устройтесь на работу");return;
+}
+const salary=250+data.level*30;
+data.money+=salary;
+addXP(35);
+save();updateHUD();
+notify("Вы заработали $"+salary+" и получили опыт");
+openPanel("jobs");
+};
+
+window.interact=()=>{
+if(driving){
+notify("Вы находитесь в автомобиле");
+}else{
+notify("Исследуйте город и выбирайте действия в меню");
+}
+};
+
+window.resetGame=()=>{
+if(!confirm("Удалить весь прогресс?"))return;
+localStorage.removeItem("lifeworld3_save");
+location.reload();
+};
+
+// Восстановление выбранного автомобиля
+if(data.selectedCar>=0&&data.ownedCars.includes(data.selectedCar)){
+currentCar=makeCar(cars[data.selectedCar].color);
+currentCar.position.set(0,0,0);
+scene.add(currentCar);
+driving=true;
+}
+wearSkin(data.skin||0);
+updateHUD();
+
+camera.position.set(0,8,14);
 function animate(){
 requestAnimationFrame(animate);
-let target=window.currentCar||player;
-camera.position.lerp(new THREE.Vector3(target.position.x,target.position.y+7,target.position.z+12),.06);
+const target=driving&&currentCar?currentCar:player;
+const desired=new THREE.Vector3(
+target.position.x,
+target.position.y+8,
+target.position.z+13
+);
+camera.position.lerp(desired,.07);
 camera.lookAt(target.position.x,target.position.y,target.position.z);
 renderer.render(scene,camera);
 }
 animate();
+
 window.addEventListener("resize",()=>{
 camera.aspect=innerWidth/innerHeight;
 camera.updateProjectionMatrix();
 renderer.setSize(innerWidth,innerHeight);
 });
-updateUI();
 </script>
 </body>
 </html>

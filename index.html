@@ -4,28 +4,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LifeWorld3D</title>
+<title>LifeWorld3D Ultimate</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;font-family:Arial;background:#87ceeb}
-#ui{position:absolute;top:12px;left:12px;color:white;background:#111b;padding:12px;border-radius:12px;z-index:2}
-#controls{position:absolute;bottom:25px;left:20px;display:grid;grid-template-columns:55px 55px 55px;gap:5px;z-index:3}
-button{border:0;border-radius:12px;background:#222b;color:white;font-size:23px;padding:12px}
-#controls button{height:55px}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial}
+#hud{position:absolute;top:12px;left:12px;background:#101b;color:white;padding:13px;border-radius:12px;z-index:3;line-height:1.6}
+#controls{position:absolute;bottom:18px;left:15px;display:grid;grid-template-columns:58px 58px 58px;gap:5px;z-index:3}
+button{border:0;border-radius:13px;background:#172b;color:white;font-size:20px;touch-action:none}
+#controls button{height:58px}
 #up{grid-column:2}
 #left{grid-column:1}
 #down{grid-column:2}
 #right{grid-column:3}
-#jump{position:absolute;right:25px;bottom:40px;width:75px;height:75px;font-size:15px}
-#hint{font-size:12px;margin-top:5px}
+#carbtn{position:absolute;right:15px;bottom:115px;padding:16px;font-size:14px;z-index:3}
+#jump{position:absolute;right:20px;bottom:20px;width:75px;height:75px;font-size:14px;z-index:3}
 </style>
 </head>
 <body>
-<div id="ui">
-<b>🌆 LifeWorld3D</b><br>
-Деньги: $1000<br>
-Режим: Открытый мир
-<div id="hint">Исследуй свой город!</div>
+
+<div id="hud">
+<b>🌆 LIFEWORLD3D ULTIMATE</b><br>
+💰 Деньги: $1000<br>
+<span id="mode">🚶 Пешком</span><br>
+<small>Исследуй свой город!</small>
 </div>
 
 <div id="controls">
@@ -34,68 +35,78 @@ button{border:0;border-radius:12px;background:#222b;color:white;font-size:23px;p
 <button id="down">⬇️</button>
 <button id="right">➡️</button>
 </div>
+<button id="carbtn">🚗 СЕСТЬ</button>
 <button id="jump">ПРЫЖОК</button>
-<button id="enter" style="position:absolute;right:20px;bottom:130px;font-size:16px">
-  🚗 СЕСТЬ В МАШИНУ
-</button>
+
 <script type="module">
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,60,180);
+scene.fog=new THREE.Fog(0x87ceeb,70,170);
 
-const camera=new THREE.PerspectiveCamera(
-70,innerWidth/innerHeight,0.1,300);
-
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:false});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled=true;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x667755,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);
+
+const sun=new THREE.DirectionalLight(0xffffff,1.5);
 sun.position.set(30,50,20);
 scene.add(sun);
 
+// Земля
 const ground=new THREE.Mesh(
 new THREE.PlaneGeometry(300,300),
-new THREE.MeshStandardMaterial({color:0x478c45}));
+new THREE.MeshStandardMaterial({color:0x438b43}));
 ground.rotation.x=-Math.PI/2;
 scene.add(ground);
 
-const roadmat=new THREE.MeshStandardMaterial({color:0x333333});
-function road(x,z,w,d){
-const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),roadmat);
+// Дороги
+function makeRoad(x,z,w,d){
+const r=new THREE.Mesh(
+new THREE.PlaneGeometry(w,d),
+new THREE.MeshStandardMaterial({color:0x333333}));
 r.rotation.x=-Math.PI/2;
 r.position.set(x,0.03,z);
 scene.add(r);
 }
-road(0,0,14,300);
-road(0,0,300,14);
+makeRoad(0,0,14,300);
+makeRoad(0,0,300,14);
 
-const buildings=[];
+// Разметка дорог
+for(let i=-140;i<140;i+=12){
+const line=new THREE.Mesh(
+new THREE.PlaneGeometry(0.35,5),
+new THREE.MeshBasicMaterial({color:0xffffff}));
+line.rotation.x=-Math.PI/2;
+line.position.set(0,0.06,i);
+scene.add(line);
+}
+
+// Здания
 const colors=[0x999999,0xaaaabb,0xbca58c,0x778899,0xd2c2a0];
 
 for(let x=-45;x<=45;x+=18){
- for(let z=-45;z<=45;z+=18){
-  if(Math.abs(x)<12||Math.abs(z)<12)continue;
-  const h=8+Math.random()*20;
-  const b=new THREE.Mesh(
-   new THREE.BoxGeometry(9,h,9),
-   new THREE.MeshStandardMaterial({
-    color:colors[Math.floor(Math.random()*colors.length)]
-   })
-  );
-  b.position.set(x,h/2,z);
-  scene.add(b);
-  buildings.push(b);
- }
+for(let z=-45;z<=45;z+=18){
+if(Math.abs(x)<12||Math.abs(z)<12)continue;
+const h=8+Math.random()*14;
+const b=new THREE.Mesh(
+new THREE.BoxGeometry(9,h,9),
+new THREE.MeshStandardMaterial({
+color:colors[Math.floor(Math.random()*colors.length)]
+}));
+b.position.set(x,h/2,z);
+scene.add(b);
+}
 }
 
+// Персонаж
 const player=new THREE.Group();
+
 const body=new THREE.Mesh(
 new THREE.CapsuleGeometry(0.5,1,4,8),
 new THREE.MeshStandardMaterial({color:0x2255ff}));
@@ -103,72 +114,132 @@ body.position.y=1;
 player.add(body);
 
 const head=new THREE.Mesh(
-new THREE.SphereGeometry(0.32,16,16),
+new THREE.SphereGeometry(0.32,12,12),
 new THREE.MeshStandardMaterial({color:0xffc18b}));
 head.position.y=2;
 player.add(head);
 scene.add(player);
 
+// Автомобиль
 const car=new THREE.Group();
+
 const base=new THREE.Mesh(
 new THREE.BoxGeometry(2,0.7,4),
-new THREE.MeshStandardMaterial({color:0xcc2222}));
+new THREE.MeshStandardMaterial({color:0xd51f25}));
 base.position.y=0.7;
 car.add(base);
-const top=new THREE.Mesh(
+
+const cabin=new THREE.Mesh(
 new THREE.BoxGeometry(1.5,0.8,2),
-new THREE.MeshStandardMaterial({color:0x333355}));
-top.position.set(0,1.4,0);
-car.add(top);
+new THREE.MeshStandardMaterial({color:0x334455}));
+cabin.position.set(0,1.4,0);
+car.add(cabin);
+
+for(const x of [-1,1]){
+for(const z of [-1.3,1.3]){
+const wheel=new THREE.Mesh(
+new THREE.CylinderGeometry(0.4,0.4,0.25,12),
+new THREE.MeshStandardMaterial({color:0x111111}));
+wheel.rotation.z=Math.PI/2;
+wheel.position.set(x,0.45,z);
+car.add(wheel);
+}
+}
+
 car.position.set(7,0,-8);
 scene.add(car);
 
+// Кнопки
 const keys={up:false,down:false,left:false,right:false};
+
 function bind(id,key){
-const el=document.getElementById(id);
-el.addEventListener('pointerdown',e=>{
- e.preventDefault();keys[key]=true;
+const button=document.getElementById(id);
+button.addEventListener('pointerdown',e=>{
+e.preventDefault();
+keys[key]=true;
+button.setPointerCapture(e.pointerId);
 });
-['pointerup','pointerleave','pointercancel'].forEach(ev=>
-el.addEventListener(ev,()=>keys[key]=false));
+button.addEventListener('pointerup',()=>keys[key]=false);
+button.addEventListener('pointercancel',()=>keys[key]=false);
 }
-bind('up','up');bind('down','down');
-bind('left','left');bind('right','right');
+bind('up','up');
+bind('down','down');
+bind('left','left');
+bind('right','right');
 
-document.getElementById('jump').addEventListener('click',()=>{
-player.position.y=2;
-setTimeout(()=>player.position.y=0,450);
-});
-
-camera.position.set(0,5,9);
+let inCar=false;
 let angle=0;
+let speed=0;
 
+const mode=document.getElementById('mode');
+const carbtn=document.getElementById('carbtn');
+
+carbtn.onclick=()=>{
+if(inCar){
+inCar=false;
+player.visible=true;
+player.position.set(car.position.x+3,0,car.position.z);
+mode.textContent='🚶 Пешком';
+carbtn.textContent='🚗 СЕСТЬ';
+speed=0;
+}else if(player.position.distanceTo(car.position)<12){
+inCar=true;
+player.visible=false;
+mode.textContent='🚗 За рулём';
+carbtn.textContent='🚶 ВЫЙТИ';
+}else{
+mode.textContent='Подойди ближе к машине!';
+}
+};
+
+document.getElementById('jump').onclick=()=>{
+if(!inCar){
+player.position.y=2;
+setTimeout(()=>player.position.y=0,400);
+}
+};
+
+// Игровой цикл
 function animate(){
 requestAnimationFrame(animate);
-const speed=0.14;
+
+if(inCar){
+if(keys.up)speed=Math.min(speed+0.012,0.32);
+if(keys.down)speed=Math.max(speed-0.015,-0.15);
+if(!keys.up&&!keys.down)speed*=0.96;
+if(keys.left)car.rotation.y+=0.035;
+if(keys.right)car.rotation.y-=0.035;
+
+car.position.x-=Math.sin(car.rotation.y)*speed;
+car.position.z-=Math.cos(car.rotation.y)*speed;
+}else{
+if(keys.left)angle+=0.045;
+if(keys.right)angle-=0.045;
 if(keys.up){
- player.position.x+=Math.sin(angle)*speed;
- player.position.z+=Math.cos(angle)*speed;
+player.position.x-=Math.sin(angle)*0.14;
+player.position.z-=Math.cos(angle)*0.14;
 }
 if(keys.down){
- player.position.x-=Math.sin(angle)*speed;
- player.position.z-=Math.cos(angle)*speed;
+player.position.x+=Math.sin(angle)*0.14;
+player.position.z+=Math.cos(angle)*0.14;
 }
-if(keys.left)angle+=0.04;
-if(keys.right)angle-=0.04;
-
 player.rotation.y=angle;
+}
 
-const target=new THREE.Vector3(
-player.position.x-Math.sin(angle)*8,
-player.position.y+5,
-player.position.z-Math.cos(angle)*8
+const target=inCar?car:player;
+const a=inCar?car.rotation.y:angle;
+
+const desired=new THREE.Vector3(
+target.position.x-Math.sin(a)*9,
+target.position.y+5,
+target.position.z-Math.cos(a)*9
 );
-camera.position.lerp(target,0.08);
-camera.lookAt(player.position.x,player.position.y+1,player.position.z);
 
+camera.position.lerp(desired,0.1);
+camera.lookAt(target.position.x,target.position.y+1,target.position.z);
 renderer.render(scene,camera);
 }
+
 animate();
 
 addEventListener('resize',()=>{

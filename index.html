@@ -4,37 +4,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LifeWorld3D Ultimate 5.1</title>
+<title>LifeWorld3D Ultimate 6.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial}
 #game{position:fixed;inset:0}
-#top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
-.info{background:#101820df;padding:10px;border-radius:12px;font-size:13px}
-#menu{position:fixed;top:65px;left:8px;display:flex;flex-direction:column;gap:6px}
-button{background:#173149ed;color:white;border:1px solid #ffffff40;border-radius:10px;padding:10px;font-weight:bold}
+#top{position:fixed;top:9px;left:9px;right:9px;display:flex;justify-content:space-between;pointer-events:none;gap:5px}
+.info{background:#101820dc;padding:9px 11px;border-radius:11px;font-size:12px}
+#menu{position:fixed;top:64px;left:8px;display:flex;flex-direction:column;gap:5px}
+button{background:#173149ed;color:white;border:1px solid #ffffff40;border-radius:9px;padding:10px;font-weight:bold;font-size:12px}
 button:active{background:#287bc4}
-#panel{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:90%;max-width:360px;max-height:75vh;overflow:auto;background:#102438f5;padding:16px;border-radius:16px}
-.item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#ffffff15;padding:9px;margin:7px 0;border-radius:9px}
+#panel{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:90%;max-width:360px;max-height:75vh;overflow:auto;background:#102438f5;padding:15px;border-radius:16px;border:1px solid #ffffff44}
+.item{display:flex;justify-content:space-between;align-items:center;gap:7px;background:#ffffff15;padding:9px;margin:7px 0;border-radius:9px}
 #close{width:100%;margin-top:10px;background:#a83232}
-#controls{position:fixed;bottom:18px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#controls{position:fixed;bottom:16px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
 .pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px;gap:4px;pointer-events:auto}
-.pad button{font-size:19px;padding:4px;touch-action:none}
+.pad button{font-size:19px;padding:3px;touch-action:none}
 .up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}
 .actions{display:flex;flex-direction:column;gap:7px;pointer-events:auto}
-#hint{position:fixed;bottom:130px;left:50%;transform:translateX(-50%);background:#101820bb;padding:7px 10px;border-radius:8px;font-size:11px;white-space:nowrap}
+.actions button{min-width:88px}
+#hint{position:fixed;bottom:125px;left:50%;transform:translateX(-50%);background:#101820bb;padding:7px 10px;border-radius:8px;font-size:11px;white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="top">
  <div class="info">💰 $<span id="money">5000</span><br>⭐ Уровень <span id="level">1</span></div>
- <div class="info">🏙️ LifeWorld3D<br><span id="status">Город открыт</span></div>
+ <div class="info">🏙️ LifeWorld3D 6.0<br><span id="status">Город открыт</span></div>
 </div>
 <div id="menu">
  <button onclick="openPanel('garage')">🚗 Гараж</button>
  <button onclick="openPanel('shop')">🛒 Автосалон</button>
- <button onclick="openPanel('homes')">🏠 Дома</button>
+ <button onclick="openPanel('homes')">🏠 Недвижимость</button>
  <button onclick="openPanel('jobs')">💼 Работа</button>
  <button onclick="openPanel('clothes')">👕 Одежда</button>
  <button onclick="openPanel('profile')">👤 Профиль</button>
@@ -74,7 +75,9 @@ const cars=[
 {name:'Внедорожник',price:9000,color:0x333b35,speed:.18},
 {name:'Премиум седан',price:14000,color:0xdddddd,speed:.25},
 {name:'Суперкар',price:25000,color:0xe5a51d,speed:.38},
-{name:'Такси',price:4500,color:0xe8d52a,speed:.20}
+{name:'Такси',price:4500,color:0xe8d52a,speed:.20},
+{name:'Полицейская машина',price:12000,color:0x263b69,speed:.25},
+{name:'Спортивный внедорожник',price:18000,color:0x8b3434,speed:.27}
 ];
 const homes=[
 {name:'Маленькая квартира',price:3000},
@@ -92,7 +95,7 @@ save();
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91c8e8);
-scene.fog=new THREE.Fog(0x91c8e8,100,270);
+scene.fog=new THREE.Fog(0x91c8e8,110,280);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:false});
 renderer.setSize(innerWidth,innerHeight);
@@ -104,7 +107,7 @@ renderer.toneMappingExposure=1.1;
 document.getElementById('game').appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xc8e7ff,0x53634c,2));
-const sun=new THREE.DirectionalLight(0xffe5bd,2.3);
+const sun=new THREE.DirectionalLight(0xffe5bd,2.2);
 sun.position.set(-60,100,40);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
@@ -114,35 +117,29 @@ sun.shadow.camera.top=100;
 sun.shadow.camera.bottom=-100;
 scene.add(sun);
 
-function material(color,rough=.8){
- return new THREE.MeshStandardMaterial({color,roughness:rough});
-}
+function mat(color,rough=.8){return new THREE.MeshStandardMaterial({color,roughness:rough})}
 function box(x,y,z,w,h,d,m){
  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
  o.position.set(x,y,z);
- o.castShadow=true;
- o.receiveShadow=true;
- scene.add(o);
- return o;
+ o.castShadow=true;o.receiveShadow=true;
+ scene.add(o);return o;
 }
 
 // ЗЕМЛЯ
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),material(0x547b4d));
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0x527c4b));
 ground.rotation.x=-Math.PI/2;
 ground.position.y=-.15;
 ground.receiveShadow=true;
 scene.add(ground);
 
-// ДОРОГИ
-const roadMat=material(0x30353a),lineMat=material(0xe7dfb7);
+// ДОРОГИ И РАЗМЕТКА
+const roadMat=mat(0x30353a),lineMat=mat(0xe7dfb7);
 function road(x,z,w,d){
  box(x,0,z,w,.08,d,roadMat);
  if(w>d){
-  for(let i=-w/2+5;i<w/2-3;i+=9)
-   box(x+i,.055,z,4,.015,.16,lineMat);
+  for(let i=-w/2+5;i<w/2-3;i+=9)box(x+i,.055,z,4,.015,.16,lineMat);
  }else{
-  for(let i=-d/2+5;i<d/2-3;i+=9)
-   box(x,.055,z+i,.16,.015,4,lineMat);
+  for(let i=-d/2+5;i<d/2-3;i+=9)box(x,.055,z+i,.16,.015,4,lineMat);
  }
 }
 road(0,0,18,300);
@@ -153,70 +150,73 @@ road(0,65,300,12);
 road(0,-65,300,12);
 
 // ТРОТУАРЫ
-const sidewalk=material(0x969b9b);
+const sidewalk=mat(0x969b9b);
 box(11,0.02,0,3,.12,300,sidewalk);
 box(-11,0.02,0,3,.12,300,sidewalk);
 box(0,.02,11,300,.12,3,sidewalk);
 box(0,.02,-11,300,.12,3,sidewalk);
 
-// ПРОВЕРКА: МОЖНО ЛИ СТАВИТЬ ОБЪЕКТ
-// Запрещаем размещение рядом со всеми дорогами.
-function safePlace(x,z,margin=17){
+// Проверка, чтобы объекты не попадали на дороги
+function safePlace(x,z,margin=19){
  if(Math.abs(x)<margin||Math.abs(z)<margin)return false;
  if(Math.abs(Math.abs(x)-65)<margin)return false;
  if(Math.abs(Math.abs(z)-65)<margin)return false;
  return true;
 }
 
-// ЗДАНИЯ: ТОЛЬКО В БЕЗОПАСНЫХ КВАРТАЛАХ
+// ЗДАНИЯ
 const buildingColors=[0x9babb7,0xc0b8a6,0x777f8c,0xb9a18c,0x8e9f9d,0xddd0b8];
 const windowMat=new THREE.MeshStandardMaterial({color:0x9ed8ed,metalness:.25,roughness:.25});
-
 for(let x=-135;x<=135;x+=24){
  for(let z=-135;z<=135;z+=24){
-  const w=10+Math.random()*4;
-  const d=10+Math.random()*4;
-  if(!safePlace(x,z,18))continue;
+  if(!safePlace(x,z,19))continue;
+  const w=10+Math.random()*4,d=10+Math.random()*4;
   const h=12+Math.random()*28;
-  box(x,h/2,z,w,h,d,material(buildingColors[Math.floor(Math.random()*buildingColors.length)]));
+  box(x,h/2,z,w,h,d,mat(buildingColors[Math.floor(Math.random()*buildingColors.length)]));
   for(let yy=3;yy<h-1;yy+=3.5){
    for(let xx=-w/2+1.5;xx<w/2-1;xx+=2.5){
     const win=box(x+xx,yy,z+d/2+.04,.9,1.4,.08,windowMat);
     win.castShadow=false;
    }
   }
-  if(Math.random()>.5)box(x,h+.5,z,2,1.2,2,material(0x555b63));
+  if(Math.random()>.5)box(x,h+.5,z,2,1.2,2,mat(0x555b63));
  }
 }
 
-// ДЕРЕВЬЯ: ТОЛЬКО НА БЕЗОПАСНЫХ УЧАСТКАХ
+// ДЕРЕВЬЯ И ПАРКИ
 function tree(x,z){
- if(!safePlace(x,z,16))return;
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,2.4,7),material(0x65442a));
+ if(!safePlace(x,z,19))return;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,2.4,7),mat(0x65442a));
  trunk.position.set(x,1.2,z);
  scene.add(trunk);
- const crown=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,7),material(0x286b3c));
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(1.8,8,7),mat(0x286b3c));
  crown.position.set(x,3.2,z);
  crown.scale.y=1.2;
  crown.castShadow=true;
  scene.add(crown);
 }
-
-// Деревья располагаются в зелёных кварталах, а не на дорогах
 for(let x=-130;x<=130;x+=24){
  for(let z=-130;z<=130;z+=24){
-  if(!safePlace(x,z,18))continue;
+  if(!safePlace(x,z,19))continue;
   if(Math.random()>.48)tree(x+7,z+7);
   if(Math.random()>.65)tree(x-7,z-7);
  }
 }
 
+// ФОНАРИ
+for(let i=-120;i<=120;i+=30){
+ for(const z of [-13,13]){
+  box(i,3,z,.16,6,.16,mat(0x30343a));
+  box(i,6,z,.9,.15,.3,mat(0xf4e7b3));
+ }
+}
+
 // ИГРОК
 const player=new THREE.Group();
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,4,8),material(0x2364c4));
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,4,8),mat(0x2364c4));
 body.position.y=1.15;
 player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),material(0xe5b58e));
+const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xe5b58e));
 head.position.y=2;
 player.add(head);
 scene.add(player);
@@ -225,19 +225,15 @@ player.position.set(3,0,4);
 // МАШИНЫ
 function createCar(def,x,z){
  const g=new THREE.Group();
- const paint=material(def.color,.35);
- const dark=material(0x171c22,.3);
+ const paint=mat(def.color,.35);
+ const dark=mat(0x171c22,.3);
  const glass=new THREE.MeshStandardMaterial({color:0x7cb5ca,metalness:.4,roughness:.2});
  const base=new THREE.Mesh(new THREE.BoxGeometry(2.4,.65,4.5),paint);
- base.position.y=.8;
- base.castShadow=true;
- g.add(base);
+ base.position.y=.8;base.castShadow=true;g.add(base);
  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.85,.85,2.2),glass);
- cabin.position.set(0,1.48,-.15);
- g.add(cabin);
+ cabin.position.set(0,1.48,-.15);g.add(cabin);
  const roof=new THREE.Mesh(new THREE.BoxGeometry(1.9,.12,2.25),paint);
- roof.position.set(0,1.94,-.15);
- g.add(roof);
+ roof.position.set(0,1.94,-.15);g.add(roof);
  for(const wx of [-1.2,1.2]){
   for(const wz of [-1.45,1.45]){
    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.25,12),dark);
@@ -247,21 +243,16 @@ function createCar(def,x,z){
   }
  }
  for(const lx of [-.75,.75]){
-  const light=new THREE.Mesh(new THREE.BoxGeometry(.4,.18,.08),material(0xfff2c5));
-  light.position.set(lx,.9,2.28);
-  g.add(light);
+  const light=new THREE.Mesh(new THREE.BoxGeometry(.4,.18,.08),mat(0xfff2c5));
+  light.position.set(lx,.9,2.28);g.add(light);
  }
- g.position.set(x,0,z);
- scene.add(g);
- return g;
+ g.position.set(x,0,z);scene.add(g);return g;
 }
 const carObjects=[];
-cars.forEach((c,i)=>{
- carObjects.push(createCar(c,i===0?7:100+i*5,i===0?4:100));
-});
+cars.forEach((c,i)=>carObjects.push(createCar(c,i===0?7:100+i*5,i===0?4:100)));
 let activeCar=carObjects[0];
 
-// МЕНЮ
+// МЕНЮ И ПОКУПКИ
 function openPanel(type){
  let title='',html='';
  if(type==='garage'){
@@ -284,7 +275,7 @@ function openPanel(type){
   html=`<p>Уровень: ${level}</p><p>Опыт: ${xp}/100</p><p>Деньги: $${money}</p><p>Машин: ${owned.length}</p><p>Недвижимость: ${house}</p>`;
  }else if(type==='online'){
   title='🌐 Онлайн';
-  html='<p>Онлайн пока не подключён.</p><p>Для игры с реальными игроками нужен сервер.</p><p>Сейчас доступен одиночный режим.</p>';
+  html='<p>Онлайн-мультиплеер пока не подключён.</p><p>Для игры с другими игроками нужен сервер.</p><p>Сейчас доступен одиночный режим.</p>';
  }
  document.getElementById('panelTitle').textContent=title;
  document.getElementById('panelContent').innerHTML=html;
@@ -296,10 +287,7 @@ window.closePanel=()=>document.getElementById('panel').style.display='none';
 window.buyCar=i=>{
  if(owned.includes(i)){alert('Эта машина уже куплена!');return}
  if(money<cars[i].price){alert('Недостаточно денег!');return}
- money-=cars[i].price;
- owned.push(i);
- save();
- openPanel('shop');
+ money-=cars[i].price;owned.push(i);save();openPanel('shop');
 };
 window.selectCar=i=>{
  carIndex=i;
@@ -310,30 +298,23 @@ window.selectCar=i=>{
 window.buyHome=i=>{
  if(house>=i+1){alert('Уже куплено!');return}
  if(money<homes[i].price){alert('Недостаточно денег!');return}
- money-=homes[i].price;
- house=i+1;
- save();
- openPanel('homes');
+ money-=homes[i].price;house=i+1;save();openPanel('homes');
 };
 window.job=()=>{
- money+=500;
- xp+=30;
+ money+=500;xp+=30;
  if(xp>=100){xp-=100;level++}
- save();
- openPanel('jobs');
+ save();openPanel('jobs');
 };
 window.changeSkin=i=>{
  skin=i;
  body.material.color.set([0x2364c4,0xc52d35,0x25884b,0x252525][i]);
- save();
- openPanel('clothes');
+ save();openPanel('clothes');
 };
 window.earnMoney=()=>{
- money+=500;
- xp+=30;
+ money+=500;xp+=30;
  if(xp>=100){xp-=100;level++}
  save();
- document.getElementById('status').textContent='Работа выполнена +$500';
+ document.getElementById('status').textContent='Работа +$500';
 };
 window.toggleCar=()=>{
  driving=!driving;
@@ -352,10 +333,7 @@ window.toggleCar=()=>{
 // УПРАВЛЕНИЕ
 document.querySelectorAll('[data-key]').forEach(b=>{
  const k=b.dataset.key;
- b.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  keys[k]=true;
- });
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
  ['pointerup','pointercancel','pointerleave'].forEach(ev=>{
   b.addEventListener(ev,()=>keys[k]=false);
  });
@@ -373,7 +351,7 @@ addEventListener('keyup',e=>{
  if(['d','ArrowRight'].includes(e.key))keys.right=false;
 });
 
-// КАМЕРА И ИГРОВОЙ ЦИКЛ
+// ИГРОВОЙ ЦИКЛ
 const clock=new THREE.Clock();
 function animate(){
  requestAnimationFrame(animate);

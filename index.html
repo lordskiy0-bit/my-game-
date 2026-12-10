@@ -4,36 +4,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>LifeWorld3D Ultimate 11.2</title>
+<title>LifeWorld3D Ultimate 11.3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial;touch-action:none}
 canvas{display:block}
-#hud{position:fixed;top:10px;left:10px;z-index:5;background:#101820dd;padding:10px;border-radius:12px;font-size:13px;line-height:1.6}
-#menu{position:fixed;top:10px;right:10px;z-index:6;display:flex;flex-direction:column;gap:5px}
-button{border:1px solid #ffffff33;background:#182b3ddd;color:white;padding:10px;border-radius:10px;font-size:13px;font-weight:bold}
+button{border:1px solid #ffffff44;background:#182b3ddd;color:white;padding:10px;border-radius:10px;font-size:13px;font-weight:bold}
 button:active{background:#2585d8}
-#controls{position:fixed;bottom:18px;left:15px;z-index:6;display:grid;grid-template-columns:55px 55px 55px;gap:5px}
-#controls button{height:52px;font-size:22px;padding:0}
-#actions{position:fixed;bottom:20px;right:15px;z-index:6;display:flex;flex-direction:column;gap:8px}
-#actions button{min-width:90px;height:45px}
-#panel{position:fixed;display:none;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);max-height:80vh;overflow:auto;background:#142536f5;border:1px solid #ffffff44;border-radius:16px;padding:17px}
-#panel h2{margin:0 0 12px}
+#hud{position:fixed;top:8px;left:8px;z-index:5;background:#101820dd;padding:9px;border-radius:12px;font-size:12px;line-height:1.6}
+#menu{position:fixed;top:8px;right:8px;z-index:6;display:flex;flex-direction:column;gap:4px}
+#menu button{padding:8px;font-size:11px}
+#controls{position:fixed;bottom:15px;left:12px;z-index:6;display:grid;grid-template-columns:53px 53px 53px;gap:4px}
+#controls button{height:50px;font-size:21px;padding:0}
+#actions{position:fixed;bottom:15px;right:12px;z-index:6;display:flex;flex-direction:column;gap:6px}
+#actions button{min-width:85px;height:43px}
+#panel{display:none;position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);max-height:80vh;overflow:auto;background:#142536f5;border:1px solid #ffffff55;border-radius:16px;padding:15px}
 #panel button{width:100%;margin:4px 0}
+#panel h2{margin:0 0 10px}
 #close{background:#963d3d}
-#hint{position:fixed;bottom:145px;left:50%;transform:translateX(-50%);z-index:5;background:#101820bb;padding:7px 12px;border-radius:10px;font-size:12px;white-space:nowrap}
-#map{position:fixed;right:12px;top:125px;width:105px;height:105px;border:2px solid white;border-radius:50%;z-index:5}
-#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;background:#111e;padding:12px 18px;border-radius:12px;display:none}
+#map{position:fixed;right:10px;top:125px;width:100px;height:100px;border:2px solid white;border-radius:50%;z-index:5}
+#hint{position:fixed;bottom:125px;left:50%;transform:translateX(-50%);z-index:5;background:#101820bb;padding:6px 10px;border-radius:9px;font-size:11px}
+#toast{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;background:#111e;padding:12px 18px;border-radius:12px}
+#error{display:none;position:fixed;inset:0;z-index:100;background:#111;color:white;padding:25px;overflow:auto}
 </style>
 </head>
 <body>
+
 <div id="hud">
-<b>LifeWorld3D 11.2</b><br>
+<b>LifeWorld3D 11.3</b><br>
 💵 Деньги: <span id="money">5000</span>$<br>
 ⭐ Уровень: <span id="level">1</span><br>
 Опыт: <span id="xp">0</span><br>
 🚗 <span id="vehicleName">Пешком</span>
 </div>
+
 <div id="menu">
 <button onclick="openPanel('profile')">👤 Профиль</button>
 <button onclick="openPanel('cars')">🚗 Автосалон</button>
@@ -43,45 +47,55 @@ button:active{background:#2585d8}
 <button onclick="openPanel('clothes')">👕 Одежда</button>
 <button onclick="openPanel('settings')">⚙️ Настройки</button>
 </div>
+
 <div id="controls">
 <div></div><button data-key="forward">▲</button><div></div>
 <button data-key="left">◀</button><button data-key="back">▼</button><button data-key="right">▶</button>
 </div>
+
 <div id="actions">
 <button id="runBtn">🏃 Бег</button>
 <button id="enterBtn">🚘 Сесть</button>
 <button id="cameraBtn">📷 Камера</button>
 </div>
+
 <div id="hint">Управление: кнопки или WASD</div>
-<canvas id="map" width="105" height="105"></canvas>
+<canvas id="map" width="100" height="100"></canvas>
 <div id="toast"></div>
 <div id="panel">
 <h2 id="panelTitle">Меню</h2>
 <div id="panelContent"></div>
 <button id="close" onclick="closePanel()">Закрыть</button>
 </div>
+<div id="error">
+<h2>Не удалось запустить 3D-игру</h2>
+<p id="errorText"></p>
+<p>Проверь интернет-соединение и обнови страницу.</p>
+</div>
 
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
 </script>
+
 <script type="module">
 import * as THREE from 'three';
 
+try {
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87b9d5);
-scene.fog=new THREE.Fog(0x87b9d5,75,230);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
+scene.fog=new THREE.Fog(0x87b9d5,90,260);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.shadowMap.enabled=false;
 document.body.appendChild(renderer.domElement);
-const clock=new THREE.Clock();
-const up=new THREE.Vector3(0,1,0);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x53634b,2));
 const sun=new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(50,90,40);scene.add(sun);
+sun.position.set(50,90,40);
+scene.add(sun);
 
 const mat={
 grass:new THREE.MeshStandardMaterial({color:0x54834b}),
@@ -91,12 +105,13 @@ side:new THREE.MeshStandardMaterial({color:0x999b98}),
 trunk:new THREE.MeshStandardMaterial({color:0x67452b}),
 leaf:new THREE.MeshStandardMaterial({color:0x28713c}),
 window:new THREE.MeshPhysicalMaterial({color:0x78a9bd,metalness:.25,roughness:.12,transparent:true,opacity:.78}),
-black:new THREE.MeshStandardMaterial({color:0x111519,roughness:.8}),
+black:new THREE.MeshStandardMaterial({color:0x111519}),
 skin:new THREE.MeshStandardMaterial({color:0xe0ae83}),
 shirt:new THREE.MeshStandardMaterial({color:0x2875b9}),
 pants:new THREE.MeshStandardMaterial({color:0x253044}),
 shoe:new THREE.MeshStandardMaterial({color:0x222222})
 };
+
 function box(w,h,d,m,x,y,z,p=scene){
  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
  o.position.set(x,y,z);p.add(o);return o;
@@ -105,12 +120,12 @@ function sphere(r,m,x,y,z,p=scene){
  const o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),m);
  o.position.set(x,y,z);p.add(o);return o;
 }
-function cylinder(rt,rb,h,m,x,y,z,p=scene,n=16){
- const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);
+function cylinder(r,h,m,x,y,z,p=scene){
+ const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,16),m);
  o.position.set(x,y,z);p.add(o);return o;
 }
 
-// Город и дороги
+// Земля и дороги
 box(500,.2,500,mat.grass,0,-.15,0);
 for(let i=-5;i<=5;i++){
  const p=i*24;
@@ -123,6 +138,8 @@ for(let i=-5;i<=5;i++){
  box(260,.12,13,mat.side,0,.02,p+7);
  box(260,.12,13,mat.side,0,.02,p-7);
 }
+
+// Дома
 const buildingColors=[0xb7b5ae,0x9baab4,0xc5bba6,0x777f89,0xd2d0c5,0x9eaaa0,0x7d8d9b];
 for(let x=-4;x<=4;x++){
  for(let z=-4;z<=4;z++){
@@ -142,10 +159,13 @@ for(let x=-4;x<=4;x++){
   }
  }
 }
+
+// Деревья
 function tree(x,z){
  const g=new THREE.Group();
- cylinder(.25,.4,2,mat.trunk,0,1,0,g);
- const l=sphere(1.35,mat.leaf,0,2.5,0,g);l.scale.set(1,1.15,1);
+ cylinder(.3,2,mat.trunk,0,1,0,g);
+ const crown=sphere(1.35,mat.leaf,0,2.5,0,g);
+ crown.scale.set(1,1.15,1);
  g.position.set(x,0,z);scene.add(g);
 }
 for(let x=-5;x<=5;x++)for(let z=-5;z<=5;z++){
@@ -153,28 +173,33 @@ for(let x=-5;x<=5;x++)for(let z=-5;z<=5;z++){
 }
 
 // Персонаж
-const player=new THREE.Group();scene.add(player);
-const body=new THREE.Group();player.add(body);
+const player=new THREE.Group();
+scene.add(player);
+const body=new THREE.Group();
+player.add(body);
 box(.85,1.05,.48,mat.shirt,0,1.65,0,body);
 sphere(.34,mat.skin,0,2.45,0,body);
 const hair=sphere(.35,new THREE.MeshStandardMaterial({color:0x29201a}),0,2.65,0,body);
 hair.scale.set(1,.55,1);
+
 const armL=new THREE.Group(),armR=new THREE.Group();
-armL.position.set(-.53,2.05,0);armR.position.set(.53,2.05,0);
+armL.position.set(-.53,2.05,0);
+armR.position.set(.53,2.05,0);
 body.add(armL,armR);
 for(const a of [armL,armR]){
  box(.25,.85,.28,mat.shirt,0,-.35,0,a);
  sphere(.14,mat.skin,0,-.8,0,a);
 }
 const legL=new THREE.Group(),legR=new THREE.Group();
-legL.position.set(-.23,1.15,0);legR.position.set(.23,1.15,0);
+legL.position.set(-.23,1.15,0);
+legR.position.set(.23,1.15,0);
 body.add(legL,legR);
 for(const l of [legL,legR]){
  box(.3,.85,.34,mat.pants,0,-.42,0,l);
  box(.34,.2,.55,mat.black,0,-.88,.08,l);
 }
 
-// Реалистичные автомобили и тюнинг
+// Машины
 const cars=[];
 const carNames=['Спорткар','Седан','Внедорожник','Купе','Пикап','Лимузин','Суперкар'];
 const carColors=[0xd52d25,0x2372c4,0xdddddd,0x222222,0xe0b52d,0x299b67,0x8d54bb];
@@ -186,80 +211,53 @@ const rearLamp=new THREE.MeshStandardMaterial({color:0xe51d20,emissive:0x8b0000,
 
 function createCar(index,x,z){
  const g=new THREE.Group();
- const paint=new THREE.MeshPhysicalMaterial({
-  color:carColors[index%carColors.length],metalness:.72,roughness:.22,clearcoat:1,clearcoatRoughness:.12
- });
- const glass=new THREE.MeshPhysicalMaterial({
-  color:0x25495e,metalness:.35,roughness:.1,transparent:true,opacity:.8
- });
- // Основной кузов
+ const paint=new THREE.MeshPhysicalMaterial({color:carColors[index%7],metalness:.72,roughness:.22,clearcoat:1,clearcoatRoughness:.12});
+ const glass=new THREE.MeshPhysicalMaterial({color:0x25495e,metalness:.35,roughness:.1,transparent:true,opacity:.8});
+
  box(2.15,.62,4.5,paint,0,.82,0,g);
  box(2,.25,3.6,paint,0,1.18,-.05,g);
- // Капот и багажник
  box(2.05,.22,1.15,paint,0,1.17,1.55,g);
  box(2.05,.2,.85,paint,0,1.17,-1.75,g);
- // Кабина и окна
  box(1.72,.85,2.15,glass,0,1.72,-.15,g);
  box(1.85,.12,2.25,paint,0,2.17,-.15,g);
- // Стойки кузова
+
  for(const side of [-1,1]){
   box(.1,.8,.12,paint,side*.86,1.72,.85,g);
   box(.1,.8,.12,paint,side*.86,1.72,-1.15,g);
-  box(.08,.55,.1,paint,side*.88,1.65,-.1,g);
-  // Зеркала
   box(.28,.15,.3,paint,side*1.15,1.65,.72,g);
-  box(.25,.16,.08,glass,side*1.15,1.68,.88,g);
-  // Дверные ручки
   box(.24,.06,.07,chrome,side*1.09,1.02,.1,g);
-  // Фары
   box(.55,.22,.09,lampMat,side*.68,.9,2.27,g);
-  // Задние фонари
   box(.55,.22,.09,rearLamp,side*.68,.9,-2.27,g);
-  // Пороги
   box(.15,.2,2.6,chrome,side*1.04,.48,0,g);
  }
- // Бамперы
  box(2.12,.22,.18,chrome,0,.58,2.3,g);
  box(2.12,.22,.18,chrome,0,.58,-2.3,g);
- // Решётка радиатора
  box(.8,.28,.06,mat.black,0,.79,2.36,g);
- // Спортивный спойлер
+
  const spoiler=new THREE.Group();
  box(1.65,.12,.35,paint,0,0,0,spoiler);
  for(const sx of [-.6,.6])box(.12,.35,.12,chrome,sx,-.18,0,spoiler);
  spoiler.position.set(0,1.52,-2.08);
- spoiler.visible=false;g.add(spoiler);
- // Колёса с дисками
+ spoiler.visible=false;
+ g.add(spoiler);
+
  const wheels=[];
  for(const wx of [-1.08,1.08]){
   for(const wz of [-1.45,1.45]){
-   const wheelGroup=new THREE.Group();
-   wheelGroup.position.set(wx,.48,wz);
-   g.add(wheelGroup);
-   const tire=cylinder(.43,.43,.3,wheelMat,0,0,0,wheelGroup,20);
+   const wg=new THREE.Group();
+   wg.position.set(wx,.48,wz);
+   g.add(wg);
+   const tire=cylinder(.43,.3,wheelMat,0,0,0,wg);
    tire.rotation.z=Math.PI/2;
-   const rim=cylinder(.25,.25,.32,rimMat,0,0,0,wheelGroup,12);
+   const rim=cylinder(.25,.32,rimMat,0,0,0,wg);
    rim.rotation.z=Math.PI/2;
-   for(let s=0;s<8;s++){
-    const a=s*Math.PI/4;
-    const spoke=box(.07,.42,.06,chrome,0,0,0,wheelGroup);
-    spoke.position.set(0,Math.cos(a)*.19,Math.sin(a)*.19);
-    spoke.rotation.x=a;
-   }
-   wheels.push(wheelGroup);
+   wheels.push(wg);
   }
  }
- // Дополнительные спортивные детали
- const exhaust=new THREE.MeshStandardMaterial({color:0x777777,metalness:.9});
- for(const sx of [-.65,.65])cylinder(.09,.11,.28,exhaust,sx,.52,-2.35,g,12).rotation.x=Math.PI/2;
  g.position.set(x,0,z);
  scene.add(g);
- const car={
-  group:g,wheels,index,name:carNames[index%carNames.length],
-  speed:0,price:5000+index*3500,paint,spoiler,spoilerOn:false,
-  rimColor:0xb9c1c8,lightsOn:false
- };
- cars.push(car);return car;
+ const car={group:g,wheels,index,name:carNames[index%7],speed:0,price:5000+index*3500,paint,spoiler,spoilerOn:false,lightsOn:false};
+ cars.push(car);
 }
 for(let i=0;i<10;i++)createCar(i,i%2?18:-18,-95+i*19);
 
@@ -267,24 +265,31 @@ for(let i=0;i<10;i++)createCar(i,i%2?18:-18,-95+i*19);
 const pedestrians=[];
 for(let i=0;i<12;i++){
  const g=new THREE.Group();
- const shirtMat=new THREE.MeshStandardMaterial({color:carColors[i%carColors.length]});
+ const shirtMat=new THREE.MeshStandardMaterial({color:carColors[i%7]});
  box(.65,1,.4,shirtMat,0,1.45,0,g);
  sphere(.28,mat.skin,0,2.15,0,g);
  box(.22,.75,.25,mat.pants,-.18,.55,0,g);
  box(.22,.75,.25,mat.pants,.18,.55,0,g);
  g.position.set((Math.random()-.5)*100,0,(Math.random()-.5)*100);
- scene.add(g);pedestrians.push({group:g,phase:Math.random()*6});
+ scene.add(g);
+ pedestrians.push({group:g,phase:Math.random()*6});
 }
 
-// Сохранение и состояние
+// Сохранение
 let money=5000,level=1,xp=0,running=false,driving=false;
 let selectedCar=0,cameraMode=0,ownedCars=[],ownedHouse=false;
 let keys={forward:false,back:false,left:false,right:false};
-let animationTime=0;
 try{
  const s=JSON.parse(localStorage.getItem('lifeworld11'));
- if(s){money=s.money??money;level=s.level??level;xp=s.xp??xp;ownedCars=s.ownedCars??[];ownedHouse=s.ownedHouse??false;}
+ if(s){
+  money=s.money??money;
+  level=s.level??level;
+  xp=s.xp??xp;
+  ownedCars=s.ownedCars??[];
+  ownedHouse=s.ownedHouse??false;
+ }
 }catch(e){}
+
 function updateHUD(){
  document.getElementById('money').textContent=money;
  document.getElementById('level').textContent=level;
@@ -295,11 +300,13 @@ function save(){
  localStorage.setItem('lifeworld11',JSON.stringify({money,level,xp,ownedCars,ownedHouse}));
 }
 function notify(t){
- const e=document.getElementById('toast');e.textContent=t;e.style.display='block';
+ const e=document.getElementById('toast');
+ e.textContent=t;e.style.display='block';
  setTimeout(()=>e.style.display='none',1800);
 }
 function addXP(n){
- xp+=n;if(xp>=level*100){xp=0;level++;notify('Новый уровень: '+level+'!');}
+ xp+=n;
+ if(xp>=level*100){xp=0;level++;notify('Новый уровень: '+level+'!');}
  updateHUD();save();
 }
 updateHUD();
@@ -320,29 +327,37 @@ window.addEventListener('keyup',e=>{
  if(['KeyD','ArrowRight'].includes(e.code))keys.right=false;
  if(e.code==='ShiftLeft')running=false;
 });
+
 document.querySelectorAll('[data-key]').forEach(b=>{
  const k=b.dataset.key;
  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;});
  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));
 });
+
 document.getElementById('runBtn').onclick=()=>{
- running=!running;document.getElementById('runBtn').textContent=running?'🚶 Идти':'🏃 Бег';
+ running=!running;
+ document.getElementById('runBtn').textContent=running?'🚶 Идти':'🏃 Бег';
 };
 document.getElementById('enterBtn').onclick=toggleCar;
 document.getElementById('cameraBtn').onclick=()=>{
- cameraMode=(cameraMode+1)%2;notify(cameraMode?'Дальняя камера':'Ближняя камера');
+ cameraMode=(cameraMode+1)%2;
+ notify(cameraMode?'Дальняя камера':'Ближняя камера');
 };
+
 function toggleCar(){
  if(!driving){
   let nearest=0,dist=Infinity;
-  cars.forEach((c,i)=>{const d=c.group.position.distanceTo(player.position);if(d<dist){dist=d;nearest=i;}});
+  cars.forEach((c,i)=>{
+   const d=c.group.position.distanceTo(player.position);
+   if(d<dist){dist=d;nearest=i;}
+  });
   if(dist>9){notify('Подойди ближе к машине');return;}
   selectedCar=nearest;driving=true;player.visible=false;
   notify('Ты сел в '+cars[selectedCar].name);
  }else{
   const c=cars[selectedCar];
   player.position.set(c.group.position.x+3,0,c.group.position.z);
-  player.visible=true;driving=false;cars[selectedCar].speed=0;
+  player.visible=true;driving=false;c.speed=0;
   notify('Ты вышел из машины');
  }
  updateHUD();
@@ -350,27 +365,33 @@ function toggleCar(){
 
 // Меню
 window.openPanel=function(type){
- const panel=document.getElementById('panel'),title=document.getElementById('panelTitle'),content=document.getElementById('panelContent');
- panel.style.display='block';let html='';
+ const panel=document.getElementById('panel');
+ const title=document.getElementById('panelTitle');
+ const content=document.getElementById('panelContent');
+ panel.style.display='block';
+ let html='';
+
  if(type==='profile'){
   title.textContent='👤 Профиль';
-  html=`Имя: Игрок<br>Уровень: ${level}<br>Опыт: ${xp}<br>Деньги: ${money}$<br>Куплено машин: ${ownedCars.length}<br>Дом: ${ownedHouse?'Есть':'Нет'}`;
+  html=`Имя: Игрок<br>Уровень: ${level}<br>Опыт: ${xp}<br>Деньги: ${money}$<br>Машин: ${ownedCars.length}<br>Дом: ${ownedHouse?'Есть':'Нет'}`;
  }
  if(type==='cars'){
   title.textContent='🚗 Автосалон';
-  cars.slice(0,7).forEach(c=>html+=`<button onclick="buyCar(${c.index})">${c.name} — ${c.price}$ ${ownedCars.includes(c.index)?'✓ Куплено':'Купить'}</button>`);
+  cars.slice(0,7).forEach(c=>{
+   html+=`<button onclick="buyCar(${c.index})">${c.name} — ${c.price}$ ${ownedCars.includes(c.index)?'✓ Куплено':'Купить'}</button>`;
+  });
  }
  if(type==='garage'){
   title.textContent='🔧 Гараж и тюнинг';
   html+='<p>Выбери купленную машину:</p>';
-  if(!ownedCars.length)html+='<p>Пока нет купленных машин. Купи автомобиль в автосалоне.</p>';
+  if(!ownedCars.length)html+='<p>Пока нет машин. Купи автомобиль.</p>';
   ownedCars.forEach(i=>html+=`<button onclick="selectOwnedCar(${i})">${carNames[i]} ${selectedCar===i?'✓':''}</button>`);
   html+=`<button onclick="spawnCar()">🚘 Поставить машину рядом</button>
   <hr><b>Тюнинг выбранной машины</b>
-  <button onclick="toggleSpoiler()">🏎️ Установить / снять спойлер — 700$</button>
-  <button onclick="changeRims()">🛞 Спортивные диски — 500$</button>
-  <button onclick="toggleLights()">💡 Включить / выключить фары</button>
-  <p>Покраска автомобиля:</p>
+  <button onclick="toggleSpoiler()">🏎️ Спойлер — 700$</button>
+  <button onclick="changeRims()">🛞 Золотые диски — 500$</button>
+  <button onclick="toggleLights()">💡 Фары</button>
+  <p>Покраска:</p>
   <button onclick="paintCar(0xd52d25)">🔴 Красный — 300$</button>
   <button onclick="paintCar(0x2372c4)">🔵 Синий — 300$</button>
   <button onclick="paintCar(0xffffff)">⚪ Белый — 300$</button>
@@ -412,22 +433,30 @@ window.buyCar=function(i){
  const c=cars[i];
  if(ownedCars.includes(i)){notify('Эта машина уже куплена');return;}
  if(money<c.price){notify('Недостаточно денег');return;}
- money-=c.price;ownedCars.push(i);updateHUD();save();notify('Машина куплена!');openPanel('cars');
+ money-=c.price;ownedCars.push(i);selectedCar=i;
+ updateHUD();save();notify('Машина куплена!');
+ openPanel('cars');
 };
-window.selectOwnedCar=function(i){selectedCar=i;notify('Выбрана '+carNames[i]);openPanel('garage');};
+window.selectOwnedCar=function(i){
+ selectedCar=i;notify('Выбрана '+carNames[i]);openPanel('garage');
+};
 window.spawnCar=function(){
  if(!ownedCars.length){notify('Сначала купи машину');return;}
  cars[selectedCar].group.position.set(player.position.x+4,0,player.position.z);
  notify('Машина рядом!');
 };
 window.work=function(reward,job){
- money+=reward;addXP(25);updateHUD();save();notify(job+': получено '+reward+'$');
+ money+=reward;addXP(25);updateHUD();save();
+ notify(job+': получено '+reward+'$');
 };
 window.buyHouse=function(){
  if(money<10000){notify('Нужно 10000$');return;}
- money-=10000;ownedHouse=true;updateHUD();save();notify('Ты купил дом!');closePanel();
+ money-=10000;ownedHouse=true;updateHUD();save();
+ notify('Ты купил дом!');closePanel();
 };
-window.changeClothes=function(color){mat.shirt.color.setHex(color);notify('Одежда изменена');};
+window.changeClothes=function(color){
+ mat.shirt.color.setHex(color);notify('Одежда изменена');
+};
 window.toggleSpoiler=function(){
  if(!ownedCars.includes(selectedCar)){notify('Сначала выбери купленную машину');return;}
  const c=cars[selectedCar];
@@ -441,7 +470,9 @@ window.changeRims=function(){
  if(money<500){notify('Нужно 500$');return;}
  money-=500;
  const c=cars[selectedCar];
- c.wheels.forEach(w=>w.children[1].material=new THREE.MeshStandardMaterial({color:0xe0b52d,metalness:.9,roughness:.2}));
+ c.wheels.forEach(w=>{
+  w.children[1].material=new THREE.MeshStandardMaterial({color:0xe0b52d,metalness:.9,roughness:.2});
+ });
  updateHUD();save();notify('Установлены золотые диски!');
 };
 window.paintCar=function(color){
@@ -460,7 +491,7 @@ window.toggleLights=function(){
 };
 
 // Движение
-function update(dt){
+function update(dt,time){
  if(driving){
   const car=cars[selectedCar];
   const forward=(keys.forward?1:0)-(keys.back?1:0);
@@ -468,4 +499,20 @@ function update(dt){
   car.speed+=(forward*18-car.speed*2.5)*dt;
   car.speed=THREE.MathUtils.clamp(car.speed,-9,20);
   car.group.rotation.y+=turn*dt*(.8+Math.abs(car.speed)*.04);
-  const dir=new THREE.Vector3(0,0,-
+  const dir=new THREE.Vector3(0,0,-1).applyQuaternion(car.group.quaternion);
+  car.group.position.addScaledVector(dir,car.speed*dt);
+  car.wheels.forEach(w=>w.rotation.x+=car.speed*dt*1.5);
+ }else{
+  const forward=(keys.forward?1:0)-(keys.back?1:0);
+  const turn=(keys.left?1:0)-(keys.right?1:0);
+  const speed=running?9:5;
+  if(forward||turn){
+   player.rotation.y+=turn*dt*2.3;
+   const dir=new THREE.Vector3(0,0,-forward).applyQuaternion(player.quaternion);
+   player.position.addScaledVector(dir,speed*dt);
+   const swing=Math.sin(time*(running?12:7))*.65;
+   legL.rotation.x=swing;legR.rotation.x=-swing;
+   armL.rotation.x=-swing*.7;armR.rotation.x=swing*.7;
+  }else{
+   legL.rotation.x=0;legR.rotation.x=0;
+   armL.rotation.x=0;ar

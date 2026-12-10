@@ -847,3 +847,39 @@ target.rotation.y
 );
 
 const desiredPosition=
+new THREE.Vector3(
+ target.position.x,
+ target.position.y+5,
+ target.position.z+10
+).add(offset);
+
+camera.position.lerp(
+ desiredPosition,
+ 1-Math.exp(-5*dt)
+);
+
+const lookTarget=target.position.clone();
+lookTarget.y+=1.4;
+camera.lookAt(lookTarget);
+
+renderer.render(scene,camera);
+}
+
+animate();
+
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+hint.textContent='LifeWorld3D 9.0 — город загружен!';
+
+}catch(error){
+ console.error(error);
+ hint.textContent='Ошибка игры: '+error.message;
+}
+
+</script>
+</body>
+</html>
